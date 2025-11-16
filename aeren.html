@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sosyal Medya Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .account-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 5px solid;
+        }
+
+        .account-card.instagram { border-left-color: #e4405f; }
+        .account-card.youtube { border-left-color: #ff0000; }
+        .account-card.tiktok { border-left-color: #000000; }
+        .account-card.twitter { border-left-color: #1da1f2; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .earnings-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .earning-card {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .earning-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .earning-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            height: 400px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1001;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Sosyal Medya Dashboard</h1>
+            <p>Hesaplarınızı takip edin, kazançlarınızı yönetin</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('accounts')">📱 Hesaplar</button>
+            <button class="tab" onclick="showTab('earnings')">💰 Kazançlar</button>
+            <button class="tab" onclick="showTab('analytics')">📊 Analitik</button>
+            <button class="tab" onclick="showTab('reports')">📈 Raporlar</button>
+        </div>
+
+        <!-- Hesaplar Sekmesi -->
+        <div id="accounts" class="tab-content active">
+            <div class="card">
+                <h3>🔗 Yeni Hesap Ekle</h3>
+                <form id="accountForm">
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Platform</label>
+                            <select id="platform" required>
+                                <option value="">Platform Seçin</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="youtube">YouTube</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="twitter">Twitter</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Hesap Adı</label>
+                            <input type="text" id="accountName" placeholder="@kullaniciadi" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Profil URL</label>
+                        <input type="url" id="accountUrl" placeholder="https://..." required>
+                    </div>
+                    <button type="submit" class="btn">Hesap Ekle</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>📊 Takip Edilen Hesaplar</h3>
+                <div id="accountsList" class="accounts-grid">
+                    <!-- Hesaplar burada görünecek -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Kazançlar Sekmesi -->
+        <div id="earnings" class="tab-content">
+            <div class="earnings-summary">
+                <div class="earning-card">
+                    <div class="earning-amount" id="totalEarnings">₺0</div>
+                    <div class="earning-label">Toplam Kazanç</div>
+                </div>
+                <div class="earning-card">
+                    <div class="earning-amount" id="monthlyEarnings">₺0</div>
+                    <div class="earning-label">Bu Ay</div>
+                </div>
+                <div class="earning-card">
+                    <div class="earning-amount" id="weeklyEarnings">₺0</div>
+                    <div class="earning-label">Bu Hafta</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>💵 Yeni Kazanç Ekle</h3>
+                <form id="earningForm">
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Kazanç Türü</label>
+                            <select id="earningType" required>
+                                <option value="">Tür Seçin</option>
+                                <option value="reklam">Reklam</option>
+                                <option value="satis">Satış</option>
+                                <option value="komisyon">Komisyon</option>
+                                <option value="sponsorluk">Sponsorluk</option>
+                                <option value="diger">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Miktar (₺)</label>
+                            <input type="number" id="earningAmount" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Platform</label>
+                            <select id="earningPlatform" required>
+                                <option value="">Platform Seçin</option>
+                                <!-- Dinamik olarak doldurulacak -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tarih</label>
+                            <input type="date" id="earningDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Açıklama</label>
+                        <input type="text" id="earningDescription" placeholder="Kazanç açıklaması">
+                    </div>
+                    <button type="submit" class="btn">Kazanç Ekle</button>
+                </form>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="earningsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Analitik Sekmesi -->
+        <div id="analytics" class="tab-content">
+            <div class="card">
+                <h3>📈 Haftalık İstatistik Güncelle</h3>
+                <p style="color: #666; margin-bottom: 20px; font-size: 0.9em;">
+                    💡 <strong>Bilgi:</strong> Tüm değerler haftalık toplam olarak girilmelidir (7 günlük dönem için)
+                </p>
+                <form id="statsForm">
+                    <div class="form-group">
+                        <label>Hesap Seç</label>
+                        <select id="statsAccount" required>
+                            <option value="">Hesap Seçin</option>
+                            <!-- Dinamik olarak doldurulacak -->
+                        </select>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Toplam Takipçi Sayısı</label>
+                            <input type="number" id="followers" required>
+                            <small style="color: #666;">Hesabınızda bulunan toplam takipçi sayısı</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Haftalık İzlenme</label>
+                            <input type="number" id="views" required>
+                            <small style="color: #666;">Son 7 gündeki toplam izlenme</small>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Haftalık Beğeni</label>
+                            <input type="number" id="likes" required>
+                            <small style="color: #666;">Son 7 gündeki toplam beğeni</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Haftalık Yorum</label>
+                            <input type="number" id="comments" required>
+                            <small style="color: #666;">Son 7 gündeki toplam yorum</small>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>Hafta Başlangıç Tarihi</label>
+                            <input type="date" id="statsDate" required>
+                            <small style="color: #666;">Haftalık dönemin başlangıç tarihi (Pazartesi önerili)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Hafta Sonu Tarihi</label>
+                            <input type="date" id="weekEndDate" required>
+                            <small style="color: #666;">Haftalık dönemin bitiş tarihi (Pazar önerili)</small>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Haftalık İstatistik Kaydet</button>
+                </form>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="analyticsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Raporlar Sekmesi -->
+        <div id="reports" class="tab-content">
+            <div class="card">
+                <h3>📋 Detaylı Raporlar</h3>
+                <table class="data-table" id="reportTable">
+                    <thead>
+                        <tr>
+                            <th>Hafta/Tarih</th>
+                            <th>Platform</th>
+                            <th>Hesap</th>
+                            <th>Toplam Takipçi</th>
+                            <th>Haftalık İzlenme</th>
+                            <th>Haftalık Beğeni</th>
+                            <th>Haftalık Yorum</th>
+                            <th>Haftalık Kazanç</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dinamik veri -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>📊 Platform Karşılaştırması</h3>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Veri depolama
+        let accounts = JSON.parse(localStorage.getItem('socialAccounts')) || [];
+        let earnings = JSON.parse(localStorage.getItem('socialEarnings')) || [];
+        let analytics = JSON.parse(localStorage.getItem('socialAnalytics')) || [];
+
+        // Chart.js konfigürasyonu
+        Chart.defaults.font.family = 'Segoe UI';
+        let earningsChart, analyticsChart, comparisonChart;
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAccounts();
+            updateEarningsPlatforms();
+            updateStatsAccounts();
+            updateEarningsSummary();
+            initCharts();
+            loadReportTable();
+            
+            // Bugünün tarihi
+            document.getElementById('earningDate').value = new Date().toISOString().split('T')[0];
+            setNextWeekDates();
+        });
+
+        // Haftalık tarih ayarlama fonksiyonu
+        function setNextWeekDates() {
+            const today = new Date();
+            const currentDay = today.getDay(); // 0 = Pazar, 1 = Pazartesi
+            
+            // Bu haftanın pazartesini bul
+            const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay; // Pazar ise -6, diğer günler için 1-currentDay
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + mondayOffset);
+            
+            // Bu haftanın pazarını bul
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            
+            document.getElementById('statsDate').value = monday.toISOString().split('T')[0];
+            document.getElementById('weekEndDate').value = sunday.toISOString().split('T')[0];
+        }
+
+        // Sekme değiştirme
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Hesap ekleme
+        document.getElementById('accountForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const account = {
+                id: Date.now(),
+                platform: document.getElementById('platform').value,
+                name: document.getElementById('accountName').value,
+                url: document.getElementById('accountUrl').value,
+                followers: 0,
+                totalViews: 0,
+                totalLikes: 0,
+                totalComments: 0,
+                createdAt: new Date().toISOString()
+            };
+            
+            accounts.push(account);
+            localStorage.setItem('socialAccounts', JSON.stringify(accounts));
+            
+            loadAccounts();
+            updateEarningsPlatforms();
+            updateStatsAccounts();
+            showNotification('Hesap başarıyla eklendi!');
+            
+            this.reset();
+        });
+
+        // Kazanç ekleme
+        document.getElementById('earningForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const earning = {
+                id: Date.now(),
+                type: document.getElementById('earningType').value,
+                amount: parseFloat(document.getElementById('earningAmount').value),
+                platform: document.getElementById('earningPlatform').value,
+                date: document.getElementById('earningDate').value,
+                description: document.getElementById('earningDescription').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            earnings.push(earning);
+            localStorage.setItem('socialEarnings', JSON.stringify(earnings));
+            
+            updateEarningsSummary();
+            updateEarningsChart();
+            loadReportTable();
+            showNotification('Kazanç başarıyla eklendi!');
+            
+            this.reset();
+            document.getElementById('earningDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        // İstatistik ekleme (Haftalık)
+        document.getElementById('statsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const startDate = document.getElementById('statsDate').value;
+            const endDate = document.getElementById('weekEndDate').value;
+            
+            // Hafta sonu tarihinin hafta başından sonra olduğunu kontrol et
+            if (new Date(endDate) <= new Date(startDate)) {
+                showNotification('Hafta sonu tarihi, hafta başından sonra olmalıdır!');
+                return;
+            }
+            
+            // Haftalık dönemin 7 günden fazla olmamasını kontrol et
+            const daysDiff = (new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24);
+            if (daysDiff > 7) {
+                showNotification('Haftalık dönem 7 günden fazla olamaz!');
+                return;
+            }
+            
+            const stat = {
+                id: Date.now(),
+                accountId: document.getElementById('statsAccount').value,
+                followers: parseInt(document.getElementById('followers').value),
+                views: parseInt(document.getElementById('views').value),
+                likes: parseInt(document.getElementById('likes').value),
+                comments: parseInt(document.getElementById('comments').value),
+                startDate: startDate,
+                endDate: endDate,
+                date: startDate, // Grafiklerde kullanmak için
+                period: 'weekly',
+                createdAt: new Date().toISOString()
+            };
+            
+            analytics.push(stat);
+            localStorage.setItem('socialAnalytics', JSON.stringify(analytics));
+            
+            updateAnalyticsChart();
+            updateComparisonChart();
+            loadReportTable();
+            showNotification('Haftalık istatistik başarıyla kaydedildi!');
+            
+            // Formu temizle ve bir sonraki hafta için tarihleri ayarla
+            this.reset();
+            setNextWeekDates();
+        });
+
+        // Hesapları yükle
+        function loadAccounts() {
+            const accountsList = document.getElementById('accountsList');
+            accountsList.innerHTML = '';
+            
+            accounts.forEach(account => {
+                const accountCard = document.createElement('div');
+                accountCard.className = `account-card ${account.platform}`;
+                
+                const recentStats = analytics
+                    .filter(stat => stat.accountId == account.id)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                
+                accountCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <h4>${account.name}</h4>
+                            <p style="color: #666; font-size: 0.9em;">${account.platform.toUpperCase()}</p>
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteAccount(${account.id})" style="padding: 5px 10px; font-size: 12px;">Sil</button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">${recentStats ? recentStats.followers.toLocaleString() : '0'}</div>
+                            <div class="stat-label">Takipçi</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${recentStats ? recentStats.views.toLocaleString() : '0'}</div>
+                            <div class="stat-label">İzlenme</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${recentStats ? recentStats.likes.toLocaleString() : '0'}</div>
+                            <div class="stat-label">Beğeni</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${recentStats ? recentStats.comments.toLocaleString() : '0'}</div>
+                            <div class="stat-label">Yorum</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px;">
+                        <a href="${account.url}" target="_blank" style="color: #667eea; text-decoration: none; font-size: 0.9em;">🔗 Profili Görüntüle</a>
+                    </div>
+                `;
+                
+                accountsList.appendChild(accountCard);
+            });
+        }
+
+        // Hesap silme
+        function deleteAccount(accountId) {
+            if (confirm('Bu hesabı silmek istediğinizden emin misiniz?')) {
+                accounts = accounts.filter(account => account.id !== accountId);
+                analytics = analytics.filter(stat => stat.accountId != accountId);
+                
+                localStorage.setItem('socialAccounts', JSON.stringify(accounts));
+                localStorage.setItem('socialAnalytics', JSON.stringify(analytics));
+                
+                loadAccounts();
+                updateEarningsPlatforms();
+                updateStatsAccounts();
+                showNotification('Hesap silindi!');
+            }
+        }
+
+        // Platform seçeneklerini güncelle
+        function updateEarningsPlatforms() {
+            const select = document.getElementById('earningPlatform');
+            select.innerHTML = '<option value="">Platform Seçin</option>';
+            
+            accounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = `${account.name} (${account.platform.toUpperCase()})`;
+                select.appendChild(option);
+            });
+        }
+
+        // İstatistik hesaplarını güncelle
+        function updateStatsAccounts() {
+            const select = document.getElementById('statsAccount');
+            select.innerHTML = '<option value="">Hesap Seçin</option>';
+            
+            accounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = `${account.name} (${account.platform.toUpperCase()})`;
+                select.appendChild(option);
+            });
+        }
+
+        // Kazanç özetini güncelle
+        function updateEarningsSummary() {
+            const total = earnings.reduce((sum, earning) => sum + earning.amount, 0);
+            
+            const now = new Date();
+            const thisMonth = earnings.filter(earning => {
+                const earningDate = new Date(earning.date);
+                return earningDate.getMonth() === now.getMonth() && 
+                       earningDate.getFullYear() === now.getFullYear();
+            }).reduce((sum, earning) => sum + earning.amount, 0);
+            
+            const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const thisWeek = earnings.filter(earning => {
+                return new Date(earning.date) >= oneWeekAgo;
+            }).reduce((sum, earning) => sum + earning.amount, 0);
+            
+            document.getElementById('totalEarnings').textContent = `₺${total.toLocaleString()}`;
+            document.getElementById('monthlyEarnings').textContent = `₺${thisMonth.toLocaleString()}`;
+            document.getElementById('weeklyEarnings').textContent = `₺${thisWeek.toLocaleString()}`;
+        }
+
+        // Chart'ları başlat
+        function initCharts() {
+            // Kazanç grafiği
+            const earningsCtx = document.getElementById('earningsChart');
+            if (earningsCtx) {
+                earningsChart = new Chart(earningsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Günlük Kazanç (₺)',
+                            data: [],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Kazanç Grafiği'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                updateEarningsChart();
+            }
+
+            // Analitik grafiği
+            const analyticsCtx = document.getElementById('analyticsChart');
+            if (analyticsCtx) {
+                analyticsChart = new Chart(analyticsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Toplam Takipçi',
+                                data: [],
+                                borderColor: '#ff6b6b',
+                                backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Haftalık İzlenme',
+                                data: [],
+                                borderColor: '#4ecdc4',
+                                backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Haftalık Beğeni',
+                                data: [],
+                                borderColor: '#45b7d1',
+                                backgroundColor: 'rgba(69, 183, 209, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Haftalık Sosyal Medya Analitikleri'
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                updateAnalyticsChart();
+            }
+
+            // Karşılaştırma grafiği
+            const comparisonCtx = document.getElementById('comparisonChart');
+            if (comparisonCtx) {
+                comparisonChart = new Chart(comparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Platform Performansı',
+                            data: [],
+                            backgroundColor: [
+                                'rgba(228, 64, 95, 0.8)',   // Instagram
+                                'rgba(255, 0, 0, 0.8)',     // YouTube
+                                'rgba(0, 0, 0, 0.8)',       // TikTok
+                                'rgba(29, 161, 242, 0.8)'   // Twitter
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Platform Karşılaştırması'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                updateComparisonChart();
+            }
+        }
+
+        // Kazanç grafiğini güncelle
+        function updateEarningsChart() {
+            if (!earningsChart) return;
+            
+            const last30Days = [...Array(30)].map((_, i) => {
+                const date = new Date();
+                date.setDate(date.getDate() - 29 + i);
+                return date.toISOString().split('T')[0];
+            });
+            
+            const dailyEarnings = last30Days.map(date => {
+                return earnings
+                    .filter(earning => earning.date === date)
+                    .reduce((sum, earning) => sum + earning.amount, 0);
+            });
+            
+            earningsChart.data.labels = last30Days.map(date => {
+                return new Date(date).toLocaleDateString('tr-TR', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            });
+            earningsChart.data.datasets[0].data = dailyEarnings;
+            earningsChart.update();
+        }
+
+        // Analitik grafiğini güncelle
+        function updateAnalyticsChart() {
+            if (!analyticsChart || accounts.length === 0) return;
+            
+            // Son 8 haftanın verilerini al
+            const last8Weeks = [...Array(8)].map((_, i) => {
+                const date = new Date();
+                date.setDate(date.getDate() - (7 * (7 - i))); // 8 hafta geriye git
+                
+                // Haftanın pazartesini bul
+                const mondayOffset = date.getDay() === 0 ? -6 : 1 - date.getDay();
+                date.setDate(date.getDate() + mondayOffset);
+                
+                return date.toISOString().split('T')[0];
+            });
+            
+            const followersData = last8Weeks.map(weekStart => {
+                const weekStats = analytics.filter(stat => {
+                    if (stat.period === 'weekly') {
+                        return stat.startDate === weekStart;
+                    }
+                    // Eski günlük veriler için uyumluluk
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    const statDate = new Date(stat.date);
+                    return statDate >= new Date(weekStart) && statDate <= weekEnd;
+                });
+                return weekStats.reduce((sum, stat) => Math.max(sum, stat.followers), 0);
+            });
+            
+            const viewsData = last8Weeks.map(weekStart => {
+                const weekStats = analytics.filter(stat => {
+                    if (stat.period === 'weekly') {
+                        return stat.startDate === weekStart;
+                    }
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    const statDate = new Date(stat.date);
+                    return statDate >= new Date(weekStart) && statDate <= weekEnd;
+                });
+                return weekStats.reduce((sum, stat) => sum + stat.views, 0);
+            });
+            
+            const likesData = last8Weeks.map(weekStart => {
+                const weekStats = analytics.filter(stat => {
+                    if (stat.period === 'weekly') {
+                        return stat.startDate === weekStart;
+                    }
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    const statDate = new Date(stat.date);
+                    return statDate >= new Date(weekStart) && statDate <= weekEnd;
+                });
+                return weekStats.reduce((sum, stat) => sum + stat.likes, 0);
+            });
+            
+            analyticsChart.data.labels = last8Weeks.map((date, index) => {
+                const weekNumber = Math.floor((new Date() - new Date(date)) / (7 * 24 * 60 * 60 * 1000)) + 1;
+                return `${weekNumber}. Hafta`;
+            });
+            analyticsChart.data.datasets[0].data = followersData;
+            analyticsChart.data.datasets[1].data = viewsData;
+            analyticsChart.data.datasets[2].data = likesData;
+            analyticsChart.update();
+        }
+
+        // Karşılaştırma grafiğini güncelle
+        function updateComparisonChart() {
+            if (!comparisonChart) return;
+            
+            const platformData = {};
+            
+            accounts.forEach(account => {
+                const recentStats = analytics
+                    .filter(stat => stat.accountId == account.id)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                
+                if (!platformData[account.platform]) {
+                    platformData[account.platform] = {
+                        followers: 0,
+                        views: 0,
+                        likes: 0,
+                        comments: 0
+                    };
+                }
+                
+                if (recentStats) {
+                    platformData[account.platform].followers += recentStats.followers;
+                    platformData[account.platform].views += recentStats.views;
+                    platformData[account.platform].likes += recentStats.likes;
+                    platformData[account.platform].comments += recentStats.comments;
+                }
+            });
+            
+            const platforms = Object.keys(platformData);
+            const engagementScores = platforms.map(platform => {
+                const data = platformData[platform];
+                // Engagement score hesaplama
+                return data.followers > 0 ? 
+                    ((data.likes + data.comments) / data.followers * 100) : 0;
+            });
+            
+            comparisonChart.data.labels = platforms.map(p => p.toUpperCase());
+            comparisonChart.data.datasets[0].data = engagementScores;
+            comparisonChart.update();
+        }
+
+        // Rapor tablosunu yükle
+        function loadReportTable() {
+            const tbody = document.querySelector('#reportTable tbody');
+            tbody.innerHTML = '';
+            
+            // Son 12 haftanın verilerini al
+            const last12Weeks = analytics
+                .filter(stat => {
+                    const statDate = new Date(stat.startDate || stat.date);
+                    const twelveWeeksAgo = new Date();
+                    twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - (12 * 7));
+                    return statDate >= twelveWeeksAgo;
+                })
+                .sort((a, b) => new Date(b.startDate || b.date) - new Date(a.startDate || a.date));
+            
+            last12Weeks.forEach(stat => {
+                const account = accounts.find(acc => acc.id == stat.accountId);
+                if (!account) return;
+                
+                const weekEarnings = earnings
+                    .filter(earning => {
+                        const earningDate = new Date(earning.date);
+                        const weekStart = new Date(stat.startDate || stat.date);
+                        const weekEnd = new Date(stat.endDate || stat.date);
+                        weekEnd.setDate(weekEnd.getDate() + 6);
+                        
+                        return earningDate >= weekStart && 
+                               earningDate <= weekEnd && 
+                               earning.platform == account.id;
+                    })
+                    .reduce((sum, earning) => sum + earning.amount, 0);
+                
+                const dateRange = stat.period === 'weekly' ? 
+                    `${new Date(stat.startDate).toLocaleDateString('tr-TR')} - ${new Date(stat.endDate).toLocaleDateString('tr-TR')}` :
+                    new Date(stat.date).toLocaleDateString('tr-TR');
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${dateRange}</td>
+                    <td>${account.platform.toUpperCase()}</td>
+                    <td>${account.name}</td>
+                    <td>${stat.followers.toLocaleString()}</td>
+                    <td>${stat.views.toLocaleString()}</td>
+                    <td>${stat.likes.toLocaleString()}</td>
+                    <td>${stat.comments.toLocaleString()}</td>
+                    <td>₺${weekEarnings.toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Bildirim göster
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Demo veri ekleme fonksiyonu (test için)
+        function addDemoData() {
+            // Demo hesaplar
+            const demoAccounts = [
+                {
+                    id: 1001,
+                    platform: 'instagram',
+                    name: '@demo_account',
+                    url: 'https://instagram.com/demo_account',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 1002,
+                    platform: 'youtube',
+                    name: 'Demo Channel',
+                    url: 'https://youtube.com/@demochannel',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            
+            // Demo analitik verileri
+            const demoAnalytics = [];
+            for (let i = 0; i < 14; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                
+                demoAccounts.forEach(account => {
+                    demoAnalytics.push({
+                        id: Date.now() + Math.random(),
+                        accountId: account.id,
+                        followers: 1000 + Math.floor(Math.random() * 100),
+                        views: Math.floor(Math.random() * 5000),
+                        likes: Math.floor(Math.random() * 500),
+                        comments: Math.floor(Math.random() * 50),
+                        date: date.toISOString().split('T')[0],
+                        createdAt: new Date().toISOString()
+                    });
+                });
+            }
+            
+            // Demo kazanç verileri
+            const demoEarnings = [];
+            for (let i = 0; i < 10; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - Math.floor(Math.random() * 30));
+                
+                demoEarnings.push({
+                    id: Date.now() + Math.random(),
+                    type: ['reklam', 'satis', 'komisyon', 'sponsorluk'][Math.floor(Math.random() * 4)],
+                    amount: Math.floor(Math.random() * 1000) + 100,
+                    platform: demoAccounts[Math.floor(Math.random() * demoAccounts.length)].id,
+                    date: date.toISOString().split('T')[0],
+                    description: 'Demo kazanç',
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            // Verileri kaydet
+            accounts = [...accounts, ...demoAccounts];
+            analytics = [...analytics, ...demoAnalytics];
+            earnings = [...earnings, ...demoEarnings];
+            
+            localStorage.setItem('socialAccounts', JSON.stringify(accounts));
+            localStorage.setItem('socialAnalytics', JSON.stringify(analytics));
+            localStorage.setItem('socialEarnings', JSON.stringify(earnings));
+            
+            // Sayfayı yenile
+            location.reload();
+        }
+
+        // CSV Export fonksiyonu
+        function exportToCSV() {
+            const csvData = [];
+            csvData.push(['Hafta_Baslangic', 'Hafta_Bitis', 'Platform', 'Hesap', 'Toplam_Takipci', 'Haftalik_Izlenme', 'Haftalik_Begeni', 'Haftalik_Yorum', 'Haftalik_Kazanc']);
+            
+            analytics.forEach(stat => {
+                const account = accounts.find(acc => acc.id == stat.accountId);
+                if (!account) return;
+                
+                const weekEarnings = earnings
+                    .filter(earning => {
+                        const earningDate = new Date(earning.date);
+                        const weekStart = new Date(stat.startDate || stat.date);
+                        const weekEnd = new Date(stat.endDate || stat.date);
+                        weekEnd.setDate(weekEnd.getDate() + 6);
+                        
+                        return earningDate >= weekStart && 
+                               earningDate <= weekEnd && 
+                               earning.platform == account.id;
+                    })
+                    .reduce((sum, earning) => sum + earning.amount, 0);
+                
+                csvData.push([
+                    stat.startDate || stat.date,
+                    stat.endDate || stat.date,
+                    account.platform,
+                    account.name,
+                    stat.followers,
+                    stat.views,
+                    stat.likes,
+                    stat.comments,
+                    weekEarnings
+                ]);
+            });
+            
+            const csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sosyal_medya_raporu.csv';
+            a.click();
+            
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Veri temizleme fonksiyonu
+        function clearAllData() {
+            if (confirm('Tüm verileri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+                localStorage.removeItem('socialAccounts');
+                localStorage.removeItem('socialEarnings');
+                localStorage.removeItem('socialAnalytics');
+                
+                accounts = [];
+                earnings = [];
+                analytics = [];
+                
+                location.reload();
+            }
+        }
+    </script>
+
+    <!-- Demo veri butonu (geliştirme için) -->
+    <div style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button onclick="addDemoData()" class="btn" style="margin-right: 10px; font-size: 12px; padding: 8px 15px;">
+            📊 Demo Veri Ekle
+        </button>
+        <button onclick="exportToCSV()" class="btn" style="margin-right: 10px; font-size: 12px; padding: 8px 15px;">
+            📄 CSV Export
+        </button>
+        <button onclick="clearAllData()" class="btn btn-danger" style="font-size: 12px; padding: 8px 15px;">
+            🗑️ Verileri Temizle
+        </button>
+    </div>
+</body>
+</html>

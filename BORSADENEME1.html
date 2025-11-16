@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borsa Kar Hesaplama</title>
+    <script>
+        function hesaplaKar() {
+            let maliyetOrtalama = 198.23; // Örnek maliyet ortalaması
+            let hedefFiyat = 240;
+            let satisFiyat = parseFloat(document.getElementById("satisFiyat").value);
+            
+            let enflasyonOrani = 4 / 100;
+            let bistArtis = ((10850 - 9715) / 9715) * 100;
+            let altinArtis = ((3521 - 3000) / 3000) * 100;
+            let dolarArtis = ((36.000 - 35.000) / 35.000) * 100;
+            let bitcoinArtis = ((101311 - 80000) / 80000) * 100;
+            
+            let karMarji = ((satisFiyat - maliyetOrtalama) / maliyetOrtalama) * 100;
+            let bistKarsilastirma = karMarji - bistArtis;
+            let altinKarsilastirma = karMarji - altinArtis;
+            let dolarKarsilastirma = karMarji - dolarArtis;
+            let bitcoinKarsilastirma = karMarji - bitcoinArtis;
+            
+            document.getElementById("sonuc").innerHTML = `
+                <p>Enflasyonsuz Kar Marjı: %${karMarji.toFixed(2)}</p>
+                <p>BIST'e Göre Kar Marjı: %${bistKarsilastirma.toFixed(2)}</p>
+                <p>ALTIN'a Göre Kar Marjı: %${altinKarsilastirma.toFixed(2)}</p>
+                <p>DOLAR'a Göre Kar Marjı: %${dolarKarsilastirma.toFixed(2)}</p>
+                <p>BITCOIN'e Göre Kar Marjı: %${bitcoinKarsilastirma.toFixed(2)}</p>
+            `;
+        }
+    </script>
+</head>
+<body>
+    <h1>Borsa Kar Hesaplama</h1>
+    <label for="satisFiyat">Satış Fiyatı (TL):</label>
+    <input type="number" id="satisFiyat" step="0.01">
+    <button onclick="hesaplaKar()">Hesapla</button>
+    <div id="sonuc"></div>
+</body>
+</html>

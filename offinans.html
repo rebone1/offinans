@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEKTÖR SAVAŞLARI - CANLI YAYIN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .page {
+            display: none;
+            height: 100vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* LIVE BROADCAST STYLES */
+        .container {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+        }
+
+        .live-badge {
+            position: fixed;
+            top: 5px;
+            left: 5px;
+            background: #ff0000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+            z-index: 1000;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.9);
+            border-bottom: 2px solid #ff00ff;
+        }
+
+        .logo {
+            height: 50px;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            text-shadow: 0 0 15px #ff00ff;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 15px #ff00ff; }
+            50% { text-shadow: 0 0 30px #ff00ff; }
+        }
+
+        .bist100-ticker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid #ffaa00;
+        }
+
+        .bist100-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffaa00;
+        }
+
+        .bist100-change {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .positive {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .negative {
+            background: #ff0000;
+            color: #fff;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px 1fr;
+            gap: 10px;
+            padding: 10px;
+            height: calc(100vh - 80px);
+            overflow: hidden;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .battlefield {
+            position: relative;
+            flex: 1;
+            background: linear-gradient(180deg, #1a0033 0%, #0a0a0a 100%);
+            border: 2px solid #ff00ff;
+            overflow: hidden;
+        }
+
+        .battlefield::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,0,255,0.1) 40px, rgba(255,0,255,0.1) 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,0,255,0.1) 40px, rgba(255,0,255,0.1) 41px);
+        }
+
+        .castle {
+            position: absolute;
+            width: 120px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .castle:hover {
+            transform: scale(1.1);
+            filter: brightness(1.3);
+        }
+
+        .castle-structure {
+            background: linear-gradient(135deg, rgba(100,100,100,0.9), rgba(50,50,50,0.9));
+            border: 2px solid;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        .castle-flag {
+            position: absolute;
+            top: -15px;
+            right: 5px;
+            font-size: 24px;
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .castle-name {
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .castle-hp {
+            width: 100%;
+            height: 15px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #fff;
+            margin-bottom: 5px;
+        }
+
+        .castle-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00);
+            transition: width 0.5s;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .castle-change {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 3px 0;
+        }
+
+        .castle-stocks {
+            font-size: 8px;
+            margin: 3px 0;
+            line-height: 1.3;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1px 0;
+        }
+
+        .lords-panel {
+            background: rgba(0,0,0,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ffaa00;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+
+        .lord-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            background: linear-gradient(135deg, rgba(255,170,0,0.2), rgba(255,170,0,0.1));
+            border-radius: 6px;
+            border-left: 4px solid;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .lord-rank {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00;
+            min-width: 30px;
+        }
+
+        .lord-info {
+            flex: 1;
+        }
+
+        .lord-name {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .lord-sector {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .lord-amount {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .comments-panel {
+            background: rgba(0,0,0,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #00ffff;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .comment-item {
+            padding: 8px;
+            margin: 4px 0;
+            background: rgba(0,255,255,0.1);
+            border-radius: 5px;
+            border-left: 3px solid #00ffff;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .comment-author {
+            font-size: 11px;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 3px;
+        }
+
+        .comment-text {
+            font-size: 10px;
+            line-height: 1.3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #00ff00;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            margin-top: 3px;
+            opacity: 0.8;
+        }
+
+        .battle-log {
+            background: rgba(0,0,0,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ff00ff;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 5px;
+            margin: 3px 0;
+            border-left: 2px solid;
+            padding-left: 8px;
+            font-size: 10px;
+            animation: fadeIn 0.5s;
+        }
+
+        /* ADMIN PANEL STYLES */
+        .admin-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff00ff, #9900ff);
+            border-radius: 10px;
+        }
+
+        .admin-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff00ff;
+        }
+
+        .admin-section h2 {
+            color: #ffaa00;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #00ffff;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #ff00ff;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,0,0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff00ff, #9900ff);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,0,255,0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff0000, #990000);
+            color: #fff;
+        }
+
+        .sector-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sector-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+
+        .sector-input label {
+            min-width: 80px;
+            font-size: 11px;
+        }
+
+        .sector-input input {
+            flex: 1;
+            padding: 5px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #666;
+            border-radius: 3px;
+            color: #fff;
+        }
+
+        .nav-buttons {
+            position: fixed;
+            bottom: 5px;
+            right: 5px;
+            z-index: 1000;
+        }
+
+        .mini-admin-btn {
+            padding: 4px 8px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid #333;
+            border-radius: 3px;
+            color: #666;
+            font-size: 8px;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .mini-admin-btn:hover {
+            opacity: 0.6;
+        }
+
+        .lord-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.3));
+            flex-shrink: 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff00ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LIVE BROADCAST PAGE -->
+    <div id="livePage" class="page active">
+        <div class="container">
+            <div class="live-badge">🔴 CANLI YAYIN</div>
+            
+            <div class="header">
+                <img src="https://i.hizliresim.com/p5z3slt.png" alt="OFF Logo" class="logo">
+                <div class="header-center">
+                    <h1>⚔️ SEKTÖR SAVAŞLARI - BIST100 ARENA 🏰</h1>
+                </div>
+                <div class="bist100-ticker">
+                    <div style="font-size: 12px; opacity: 0.8;">BIST100</div>
+                    <div class="bist100-value" id="bist100Value">9,850.42</div>
+                    <div class="bist100-change positive" id="bist100Change">+2.45%</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="left-panel">
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value" id="totalDonations">0₺</div>
+                            <div class="stat-label">TOPLAM BAĞIŞ</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="totalAttacks">0</div>
+                            <div class="stat-label">SALDIRI SAYISI</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="activeCastles">10</div>
+                            <div class="stat-label">AKTİF KALE</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="strongestSector">-</div>
+                            <div class="stat-label">EN GÜÇLÜ SEKTÖR</div>
+                        </div>
+                    </div>
+
+                    <div class="battlefield" id="battlefield"></div>
+
+                    <div class="battle-log">
+                        <div class="panel-title">📜 SAVAŞ KAYITLARI</div>
+                        <div id="battleLog"></div>
+                    </div>
+                </div>
+
+                <div class="center-panel">
+                    <div class="lords-panel">
+                        <div class="panel-title">👑 LORDLAR & KOMUTANLAR 👑</div>
+                        <div id="lordsList"></div>
+                    </div>
+                </div>
+
+                <div class="right-panel">
+                    <div class="comments-panel">
+                        <div class="panel-title">💬 CANLI YORUMLAR</div>
+                        <div class="comments-list" id="commentsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL PAGE -->
+    <div id="adminPage" class="page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>🎮 YÖNETİM PANELİ 🎮</h1>
+                <p style="font-size: 14px; opacity: 0.9;">Sektör Savaşları Kontrol Merkezi</p>
+            </div>
+
+            <div class="admin-grid">
+                <!-- BIST100 Update -->
+                <div class="admin-section">
+                    <h2>📊 BIST100 Güncelle</h2>
+                    <div class="form-group">
+                        <label>BIST100 Değeri</label>
+                        <input type="number" id="adminBist100Value" step="0.01" placeholder="9850.42">
+                    </div>
+                    <div class="form-group">
+                        <label>Değişim Yüzdesi</label>
+                        <input type="number" id="adminBist100Change" step="0.01" placeholder="2.45">
+                    </div>
+                    <button class="btn btn-primary" onclick="updateBist100()">BIST100 Güncelle</button>
+                </div>
+
+                <!-- Add Lord/Donation -->
+                <div class="admin-section">
+                    <h2>👑 Lord/Bağış Ekle</h2>
+                    <div class="form-group">
+                        <label>İsim</label>
+                        <input type="text" id="lordName" placeholder="Ahmet Yılmaz">
+                    </div>
+                    <div class="form-group">
+                        <label>Sektör</label>
+                        <select id="lordSector">
+                            <option value="xtmuh">💻 Teknoloji</option>
+                            <option value="xblsm">🖥️ Bilişim</option>
+                            <option value="xbank">🏦 Banka</option>
+                            <option value="xelkt">⚡ Elektrik</option>
+                            <option value="xsgrt">🛡️ Sigorta</option>
+                            <option value="xgida">🍕 Gıda</option>
+                            <option value="xturizm">✈️ Turizm</option>
+                            <option value="xulas">🚗 Ulaşım</option>
+                            <option value="xkmya">🧪 Kimya</option>
+                            <option value="xmesy">⚙️ Metal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Bağış Miktarı (₺)</label>
+                        <input type="number" id="lordAmount" placeholder="1000">
+                    </div>
+                    <button class="btn btn-primary" onclick="addLord()">Lord Ekle</button>
+                </div>
+
+                <!-- Add Comment -->
+                <div class="admin-section">
+                    <h2>💬 Yorum Ekle</h2>
+                    <div class="form-group">
+                        <label>Yorum Yapan</label>
+                        <input type="text" id="commentAuthor" placeholder="Kullanıcı Adı">
+                    </div>
+                    <div class="form-group">
+                        <label>Yorum</label>
+                        <textarea id="commentText" placeholder="Harika bir savaş!"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="addComment()">Yorum Ekle</button>
+                </div>
+
+                <!-- Sector Updates -->
+                <div class="admin-section">
+                    <h2>🏰 Sektör Değişimleri Güncelle</h2>
+                    <div class="sector-grid">
+                        <div class="sector-input">
+                            <label>💻 Teknoloji</label>
+                            <input type="number" id="sector_xtmuh" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🖥️ Bilişim</label>
+                            <input type="number" id="sector_xblsm" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🏦 Banka</label>
+                            <input type="number" id="sector_xbank" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>⚡ Elektrik</label>
+                            <input type="number" id="sector_xelkt" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🛡️ Sigorta</label>
+                            <input type="number" id="sector_xsgrt" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🍕 Gıda</label>
+                            <input type="number" id="sector_xgida" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>✈️ Turizm</label>
+                            <input type="number" id="sector_xturizm" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🚗 Ulaşım</label>
+                            <input type="number" id="sector_xulas" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>🧪 Kimya</label>
+                            <input type="number" id="sector_xkmya" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="sector-input">
+                            <label>⚙️ Metal</label>
+                            <input type="number" id="sector_xmesy" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="updateSectors()">Sektörleri Güncelle</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Tüm Verileri Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="togglePage()">
+            <span id="pageToggleText">🎮 Yönetim Paneli</span>
+        </button>
+    </div>
+
+    <script>
+        const sectors = {
+            xtmuh: {
+                name: 'Teknoloji',
+                icon: '💻',
+                color: '#00ff00',
+                stocks: [
+                    { code: 'ASELS', change: 0 },
+                    { code: 'LOGO', change: 0 },
+                    { code: 'LINK', change: 0 },
+                    { code: 'KAREL', change: 0 }
+                ],
+                change: 0,
+                position: { x: 5, y: 5 }
+            },
+            xblsm: {
+                name: 'Bilişim',
+                icon: '🖥️',
+                color: '#00ffff',
+                stocks: [
+                    { code: 'NETAS', change: 0 },
+                    { code: 'ARENA', change: 0 },
+                    { code: 'INDES', change: 0 },
+                    { code: 'ESCOM', change: 0 }
+                ],
+                change: 0,
+                position: { x: 25, y: 5 }
+            },
+            xbank: {
+                name: 'Banka',
+                icon: '🏦',
+                color: '#ffff00',
+                stocks: [
+                    { code: 'GARAN', change: 0 },
+                    { code: 'ISCTR', change: 0 },
+                    { code: 'AKBNK', change: 0 },
+                    { code: 'YKBNK', change: 0 }
+                ],
+                change: 0,
+                position: { x: 45, y: 5 }
+            },
+            xelkt: {
+                name: 'Elektrik',
+                icon: '⚡',
+                color: '#ff9900',
+                stocks: [
+                    { code: 'AKENR', change: 0 },
+                    { code: 'ZOREN', change: 0 },
+                    { code: 'AKSUE', change: 0 },
+                    { code: 'AYEN', change: 0 }
+                ],
+                change: 0,
+                position: { x: 65, y: 5 }
+            },
+            xsgrt: {
+                name: 'Sigorta',
+                icon: '🛡️',
+                color: '#0099ff',
+                stocks: [
+                    { code: 'AKGRT', change: 0 },
+                    { code: 'ANHYT', change: 0 },
+                    { code: 'RAYSG', change: 0 },
+                    { code: 'GUSGR', change: 0 }
+                ],
+                change: 0,
+                position: { x: 85, y: 5 }
+            },
+            xgida: {
+                name: 'Gıda',
+                icon: '🍕',
+                color: '#ff0000',
+                stocks: [
+                    { code: 'ULKER', change: 0 },
+                    { code: 'TATGD', change: 0 },
+                    { code: 'CCOLA', change: 0 },
+                    { code: 'PENGD', change: 0 }
+                ],
+                change: 0,
+                position: { x: 15, y: 50 }
+            },
+            xturizm: {
+                name: 'Turizm',
+                icon: '✈️',
+                color: '#ff00ff',
+                stocks: [
+                    { code: 'MAALT', change: 0 },
+                    { code: 'AYCES', change: 0 },
+                    { code: 'PKENT', change: 0 },
+                    { code: 'ETILR', change: 0 }
+                ],
+                change: 0,
+                position: { x: 35, y: 50 }
+            },
+            xulas: {
+                name: 'Ulaşım',
+                icon: '🚗',
+                color: '#9900ff',
+                stocks: [
+                    { code: 'THYAO', change: 0 },
+                    { code: 'PGSUS', change: 0 },
+                    { code: 'CLEBI', change: 0 },
+                    { code: 'RYSAS', change: 0 }
+                ],
+                change: 0,
+                position: { x: 55, y: 50 }
+            },
+            xkmya: {
+                name: 'Kimya',
+                icon: '🧪',
+                color: '#ff6600',
+                stocks: [
+                    { code: 'PETUN', change: 0 },
+                    { code: 'SODA', change: 0 },
+                    { code: 'AKSA', change: 0 },
+                    { code: 'BRSAN', change: 0 }
+                ],
+                change: 0,
+                position: { x: 75, y: 50 }
+            },
+            xmesy: {
+                name: 'Metal',
+                icon: '⚙️',
+                color: '#ff0099',
+                stocks: [
+                    { code: 'EREGL', change: 0 },
+                    { code: 'KRDMD', change: 0 },
+                    { code: 'CEMTS', change: 0 },
+                    { code: 'BFREN', change: 0 }
+                ],
+                change: 0,
+                position: { x: 45, y: 28 }
+            }
+        };
+
+        let lords = [];
+        let comments = [];
+        let totalDonations = 0;
+        let totalAttacks = 0;
+        let castles = {};
+        let currentPage = 'live';
+
+        // Initialize
+        initBattlefield();
+        loadFromStorage();
+
+        function togglePage() {
+            const livePage = document.getElementById('livePage');
+            const adminPage = document.getElementById('adminPage');
+            const toggleText = document.getElementById('pageToggleText');
+
+            if (currentPage === 'live') {
+                livePage.classList.remove('active');
+                adminPage.classList.add('active');
+                toggleText.textContent = '📺 Canlı Yayın';
+                currentPage = 'admin';
+            } else {
+                adminPage.classList.remove('active');
+                livePage.classList.add('active');
+                toggleText.textContent = '🎮 Yönetim Paneli';
+                currentPage = 'live';
+            }
+        }
+
+        function initBattlefield() {
+            const battlefield = document.getElementById('battlefield');
+            battlefield.innerHTML = '';
+
+            Object.keys(sectors).forEach(key => {
+                const sector = sectors[key];
+                const castle = document.createElement('div');
+                castle.className = 'castle';
+                castle.id = 'castle-' + key;
+                castle.style.left = sector.position.x + '%';
+                castle.style.top = sector.position.y + '%';
+
+                castle.innerHTML = `
+                    <div class="castle-structure" style="border-color: ${sector.color}; box-shadow: 0 0 15px ${sector.color};">
+                        <div class="castle-flag">${sector.icon}</div>
+                        <div class="castle-name" style="color: ${sector.color};">${sector.name}</div>
+                        <div class="castle-hp">
+                            <div class="castle-hp-fill" id="hp-${key}" style="width: 100%">100%</div>
+                        </div>
+                        <div class="castle-change" id="change-${key}">
+                            <span style="color: ${sector.color}">%0.00</span>
+                        </div>
+                        <div class="castle-stocks" id="stocks-${key}">
+                            ${sector.stocks.map(s => `
+                                <div class="stock-item">
+                                    <span>${s.code}</span>
+                                    <span class="stock-change" id="stock-${s.code}">%0.00</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                battlefield.appendChild(castle);
+                castles[key] = { hp: 100, destroyed: false };
+            });
+
+            updateStats();
+        }
+
+        async function loadFromStorage() {
+            try {
+                const lordsData = await window.storage.get('lords-data', true);
+                if (lordsData) {
+                    lords = JSON.parse(lordsData.value);
+                    updateLords();
+                }
+            } catch (e) {}
+
+            try {
+                const commentsData = await window.storage.get('comments-data', true);
+                if (commentsData) {
+                    comments = JSON.parse(commentsData.value);
+                    updateComments();
+                }
+            } catch (e) {}
+
+            try {
+                const sectorsData = await window.storage.get('sectors-data', true);
+                if (sectorsData) {
+                    const savedSectors = JSON.parse(sectorsData.value);
+                    Object.keys(savedSectors).forEach(key => {
+                        if (sectors[key]) {
+                            sectors[key].change = savedSectors[key].change;
+                            sectors[key].stocks = savedSectors[key].stocks;
+                        }
+                    });
+                    updateSectorDisplays();
+                }
+            } catch (e) {}
+
+            try {
+                const bist100Data = await window.storage.get('bist100-data', true);
+                if (bist100Data) {
+                    const bist = JSON.parse(bist100Data.value);
+                    document.getElementById('bist100Value').textContent = bist.value.toFixed(2);
+                    const changeEl = document.getElementById('bist100Change');
+                    changeEl.textContent = (bist.change >= 0 ? '+' : '') + bist.change.toFixed(2) + '%';
+                    changeEl.className = 'bist100-change ' + (bist.change >= 0 ? 'positive' : 'negative');
+                }
+            } catch (e) {}
+
+            setTimeout(loadFromStorage, 2000);
+        }
+
+        function updateSectorDisplays() {
+            Object.keys(sectors).forEach(key => {
+                const sector = sectors[key];
+                const changeEl = document.getElementById('change-' + key);
+                const change = sector.change;
+
+                if (changeEl) {
+                    changeEl.innerHTML = `<span style="color: ${change >= 0 ? '#00ff00' : '#ff0000'}">${change >= 0 ? '↑' : '↓'}${Math.abs(change).toFixed(2)}%</span>`;
+                }
+
+                sector.stocks.forEach(stock => {
+                    const stockEl = document.getElementById('stock-' + stock.code);
+                    if (stockEl) {
+                        const sc = stock.change;
+                        stockEl.style.color = sc >= 0 ? '#00ff00' : '#ff0000';
+                        stockEl.textContent = (sc >= 0 ? '+' : '') + sc.toFixed(2) + '%';
+                    }
+                });
+            });
+        }
+
+        function updateLords() {
+            const list = document.getElementById('lordsList');
+            list.innerHTML = lords.slice(0, 15).map((lord, index) => {
+                const sector = sectors[lord.sector];
+                const titles = ['👑 LORD', '🏆 KOMUTAN', '⚔️ ŞÖVALYE'];
+                const title = titles[Math.min(index, 2)] || '🛡️ SAVAŞÇI';
+
+                return `
+                    <div class="lord-item" style="border-color: ${sector.color}">
+                        <div class="lord-rank">${title}</div>
+                        <div class="lord-info">
+                            <div class="lord-name">${lord.name}</div>
+                            <div class="lord-sector" style="color: ${sector.color}">${sector.icon} ${sector.name}</div>
+                        </div>
+                        <div class="lord-amount">${lord.amount}₺</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateComments() {
+            const list = document.getElementById('commentsList');
+            list.innerHTML = comments.slice(-20).reverse().map(comment => `
+                <div class="comment-item">
+                    <div class="comment-author">${comment.author}</div>
+                    <div class="comment-text">${comment.text}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            totalDonations = lords.reduce((sum, lord) => sum + lord.amount, 0);
+            document.getElementById('totalDonations').textContent = totalDonations.toFixed(0) + '₺';
+            document.getElementById('totalAttacks').textContent = totalAttacks;
+
+            const activeCastles = Object.values(castles).filter(c => !c.destroyed).length;
+            document.getElementById('activeCastles').textContent = activeCastles;
+
+            let strongest = null;
+            let maxChange = -Infinity;
+            Object.keys(sectors).forEach(key => {
+                if (sectors[key].change > maxChange) {
+                    maxChange = sectors[key].change;
+                    strongest = key;
+                }
+            });
+
+            if (strongest) {
+                document.getElementById('strongestSector').textContent = sectors[strongest].icon + ' ' + sectors[strongest].name;
+            }
+        }
+
+        // Admin Functions
+        async function updateBist100() {
+            const value = parseFloat(document.getElementById('adminBist100Value').value);
+            const change = parseFloat(document.getElementById('adminBist100Change').value);
+
+            if (isNaN(value) || isNaN(change)) {
+                alert('Lütfen geçerli değerler girin!');
+                return;
+            }
+
+            const data = { value, change };
+            await window.storage.set('bist100-data', JSON.stringify(data), true);
+
+            document.getElementById('bist100Value').textContent = value.toFixed(2);
+            const changeEl = document.getElementById('bist100Change');
+            changeEl.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+            changeEl.className = 'bist100-change ' + (change >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('adminBist100Value').value = '';
+            document.getElementById('adminBist100Change').value = '';
+
+            addBattleLog(`📊 BIST100 güncellendi: ${value.toFixed(2)} (${change >= 0 ? '+' : ''}${change.toFixed(2)}%)`, '#ffaa00');
+        }
+
+        async function addLord() {
+            const name = document.getElementById('lordName').value.trim();
+            const sector = document.getElementById('lordSector').value;
+            const amount = parseFloat(document.getElementById('lordAmount').value);
+
+            if (!name || !amount || amount <= 0) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            const lord = { name, sector, amount };
+            lords.unshift(lord);
+            lords.sort((a, b) => b.amount - a.amount);
+
+            await window.storage.set('lords-data', JSON.stringify(lords), true);
+
+            updateLords();
+            updateStats();
+
+            document.getElementById('lordName').value = '';
+            document.getElementById('lordAmount').value = '';
+
+            const sectorInfo = sectors[sector];
+            addBattleLog(`👑 ${name} ${sectorInfo.icon} ${sectorInfo.name} için ${amount}₺ bağış yaptı!`, sectorInfo.color);
+            totalAttacks++;
+        }
+
+        async function addComment() {
+            const author = document.getElementById('commentAuthor').value.trim();
+            const text = document.getElementById('commentText').value.trim();
+
+            if (!author || !text) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            const comment = { author, text, time: new Date().toISOString() };
+            comments.push(comment);
+
+            await window.storage.set('comments-data', JSON.stringify(comments), true);
+
+            updateComments();
+
+            document.getElementById('commentAuthor').value = '';
+            document.getElementById('commentText').value = '';
+        }
+
+        async function updateSectors() {
+            const sectorKeys = Object.keys(sectors);
+            let updated = false;
+
+            sectorKeys.forEach(key => {
+                const input = document.getElementById('sector_' + key);
+                const value = parseFloat(input.value);
+
+                if (!isNaN(value)) {
+                    sectors[key].change = value;
+                    input.value = '';
+                    updated = true;
+
+                    // Update stock changes proportionally (random variation)
+                    sectors[key].stocks.forEach(stock => {
+                        stock.change = value + (Math.random() - 0.5) * 2;
+                    });
+                }
+            });
+
+            if (updated) {
+                await window.storage.set('sectors-data', JSON.stringify(sectors), true);
+                updateSectorDisplays();
+                updateStats();
+                addBattleLog('🏰 Sektör değerleri güncellendi!', '#ff00ff');
+            } else {
+                alert('Lütfen en az bir sektör değeri girin!');
+            }
+        }
+
+        async function clearAllData() {
+            if (!confirm('Tüm verileri silmek istediğinizden emin misiniz?')) {
+                return;
+            }
+
+            try {
+                await window.storage.delete('lords-data', true);
+                await window.storage.delete('comments-data', true);
+                await window.storage.delete('sectors-data', true);
+                await window.storage.delete('bist100-data', true);
+                await window.storage.delete('battle-log', true);
+
+                lords = [];
+                comments = [];
+                totalDonations = 0;
+                totalAttacks = 0;
+
+                Object.keys(sectors).forEach(key => {
+                    sectors[key].change = 0;
+                    sectors[key].stocks.forEach(stock => {
+                        stock.change = 0;
+                    });
+                });
+
+                initBattlefield();
+                updateLords();
+                updateComments();
+                updateSectorDisplays();
+                updateStats();
+
+                document.getElementById('battleLog').innerHTML = '';
+                document.getElementById('bist100Value').textContent = '9,850.42';
+                document.getElementById('bist100Change').textContent = '+2.45%';
+                document.getElementById('bist100Change').className = 'bist100-change positive';
+
+                alert('Tüm veriler temizlendi!');
+            } catch (error) {
+                alert('Veri temizlenirken hata oluştu: ' + error.message);
+            }
+        }
+
+        async function addBattleLog(message, color) {
+            const logDiv = document.getElementById('battleLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.style.borderColor = color;
+            entry.textContent = `⚔️ ${message}`;
+
+            logDiv.insertBefore(entry, logDiv.firstChild);
+
+            if (logDiv.children.length > 20) {
+                logDiv.removeChild(logDiv.lastChild);
+            }
+        }
+    </script>
+</body>
+</html>

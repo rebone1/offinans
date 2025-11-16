@@ -1,0 +1,289 @@
+import React, { useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, LabelList } from 'recharts';
+import { Download, Plus, Trash2, RefreshCw } from 'lucide-react';
+
+const StockVisualization = () => {
+  const [title, setTitle] = useState('Kurumlar Analist Tavsiyeleri Haftalık En Karlı Pozisyonlar');
+  const [logo, setLogo] = useState('CRF');
+  const [positions, setPositions] = useState([
+    { ticker: 'ARTMS', percentage: 25, company: 'Garanti BBVA' },
+    { ticker: 'ALTNY', percentage: 20, company: 'Şeker Yatırım' },
+    { ticker: 'MNDRS', percentage: 15, company: 'Gedik Yatırım' },
+    { ticker: 'ESEN', percentage: 10, company: 'Halk Bankası' },
+    { ticker: 'ASELS', percentage: 5, company: 'Marbaş' }
+  ]);
+  
+  const [newPosition, setNewPosition] = useState({
+    ticker: '',
+    percentage: '',
+    company: ''
+  });
+
+  const addPosition = () => {
+    if (newPosition.ticker && newPosition.percentage && newPosition.company) {
+      setPositions([...positions, {
+        ticker: newPosition.ticker.toUpperCase(),
+        percentage: parseFloat(newPosition.percentage),
+        company: newPosition.company
+      }]);
+      setNewPosition({ ticker: '', percentage: '', company: '' });
+    }
+  };
+
+  const removePosition = (index) => {
+    setPositions(positions.filter((_, i) => i !== index));
+  };
+
+  const sortPositions = () => {
+    setPositions([...positions].sort((a, b) => b.percentage - a.percentage));
+  };
+
+  const exportToImage = () => {
+    const canvas = document.getElementById('visualizationCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const width = 1024;
+    const height = 768;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Gradient background
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#5B21B6');
+    gradient.addColorStop(1, '#3730A3');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    // Logo circle
+    ctx.fillStyle = '#F3F4F6';
+    ctx.beginPath();
+    ctx.arc(870, 100, 60, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillStyle = '#1F2937';
+    ctx.font = 'bold 32px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(logo, 870, 115);
+
+    // Title
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 42px Arial';
+    ctx.textAlign = 'left';
+    const words = title.split(' ');
+    let line = '';
+    let y = 100;
+    words.forEach(word => {
+      const testLine = line + word + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > 650 && line !== '') {
+        ctx.fillText(line, 76, y);
+        line = word + ' ';
+        y += 50;
+      } else {
+        line = testLine;
+      }
+    });
+    ctx.fillText(line, 76, y);
+
+    // Separator line
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(76, y + 30);
+    ctx.lineTo(948, y + 30);
+    ctx.stroke();
+
+    // Draw bars
+    const startY = y + 80;
+    const barHeight = 50;
+    const maxWidth = 540;
+    const spacing = 70;
+
+    positions.forEach((pos, idx) => {
+      const yPos = startY + idx * spacing;
+      const barWidth = (pos.percentage / Math.max(...positions.map(p => p.percentage))) * maxWidth;
+
+      // Bar gradient
+      const barGradient = ctx.createLinearGradient(76, yPos, 76 + barWidth, yPos);
+      barGradient.addColorStop(0, '#84CC16');
+      barGradient.addColorStop(1, '#65A30D');
+      ctx.fillStyle = barGradient;
+      
+      // Rounded bar
+      const radius = 25;
+      ctx.beginPath();
+      ctx.moveTo(76 + radius, yPos);
+      ctx.lineTo(76 + barWidth - radius, yPos);
+      ctx.quadraticCurveTo(76 + barWidth, yPos, 76 + barWidth, yPos + radius);
+      ctx.lineTo(76 + barWidth, yPos + barHeight - radius);
+      ctx.quadraticCurveTo(76 + barWidth, yPos + barHeight, 76 + barWidth - radius, yPos + barHeight);
+      ctx.lineTo(76 + radius, yPos + barHeight);
+      ctx.quadraticCurveTo(76, yPos + barHeight, 76, yPos + barHeight - radius);
+      ctx.lineTo(76, yPos + radius);
+      ctx.quadraticCurveTo(76, yPos, 76 + radius, yPos);
+      ctx.fill();
+
+      // Percentage text
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(`%${pos.percentage}`, 76 + barWidth / 2, yPos + 35);
+
+      // Ticker
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 24px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText(`#${pos.ticker}`, 76 + barWidth + 30, yPos + 35);
+
+      // Company name
+      ctx.textAlign = 'right';
+      ctx.fillText(pos.company, 948, yPos + 35);
+    });
+
+    // Download
+    const link = document.createElement('a');
+    link.download = 'borsa_grafik.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 mb-6">
+          <h1 className="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+            📊 Borsa Görselleştirme Aracı
+          </h1>
+
+          {/* Settings */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Başlık</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Logo Metni</label>
+              <input
+                type="text"
+                value={logo}
+                onChange={(e) => setLogo(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          {/* Add New Position */}
+          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-6 rounded-xl mb-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">➕ Yeni Pozisyon Ekle</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input
+                type="text"
+                placeholder="Hisse (ör: THYAO)"
+                value={newPosition.ticker}
+                onChange={(e) => setNewPosition({...newPosition, ticker: e.target.value})}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              />
+              <input
+                type="number"
+                placeholder="Yüzde (ör: 25)"
+                value={newPosition.percentage}
+                onChange={(e) => setNewPosition({...newPosition, percentage: e.target.value})}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              />
+              <input
+                type="text"
+                placeholder="Kurum Adı"
+                value={newPosition.company}
+                onChange={(e) => setNewPosition({...newPosition, company: e.target.value})}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              />
+              <button
+                onClick={addPosition}
+                className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+              >
+                <Plus size={20} /> Ekle
+              </button>
+            </div>
+          </div>
+
+          {/* Positions List */}
+          <div className="mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">📋 Pozisyonlar ({positions.length})</h3>
+              <button
+                onClick={sortPositions}
+                className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2"
+              >
+                <RefreshCw size={18} /> Sırala
+              </button>
+            </div>
+            <div className="space-y-2">
+              {positions.map((pos, idx) => (
+                <div key={idx} className="flex items-center justify-between bg-gray-50 p-4 rounded-lg hover:bg-gray-100 transition-colors">
+                  <div className="flex items-center gap-4 flex-1">
+                    <span className="font-bold text-purple-600 text-lg w-16">%{pos.percentage}</span>
+                    <span className="font-semibold text-gray-800">#{pos.ticker}</span>
+                    <span className="text-gray-600">{pos.company}</span>
+                  </div>
+                  <button
+                    onClick={() => removePosition(idx)}
+                    className="text-red-500 hover:text-red-700 transition-colors"
+                  >
+                    <Trash2 size={20} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Export Button */}
+          <button
+            onClick={exportToImage}
+            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 flex items-center justify-center gap-3 shadow-lg"
+          >
+            <Download size={24} /> PNG Olarak İndir
+          </button>
+        </div>
+
+        {/* Preview */}
+        <div className="bg-gradient-to-br from-purple-700 via-purple-600 to-indigo-700 rounded-2xl shadow-2xl p-12">
+          <div className="flex justify-between items-start mb-8">
+            <h2 className="text-4xl font-bold text-white leading-tight max-w-3xl">
+              {title}
+            </h2>
+            <div className="bg-white rounded-full w-24 h-24 flex items-center justify-center shadow-xl">
+              <span className="text-gray-800 font-bold text-2xl">{logo}</span>
+            </div>
+          </div>
+          
+          <div className="border-t-2 border-white/30 mb-8"></div>
+          
+          <div className="space-y-6">
+            {positions.map((pos, idx) => (
+              <div key={idx} className="flex items-center gap-6">
+                <div 
+                  className="bg-gradient-to-r from-lime-400 to-lime-500 rounded-full h-14 flex items-center justify-center font-bold text-white text-xl shadow-lg"
+                  style={{ width: `${(pos.percentage / Math.max(...positions.map(p => p.percentage))) * 540}px`, minWidth: '120px' }}
+                >
+                  %{pos.percentage}
+                </div>
+                <span className="text-white font-bold text-xl">#{pos.ticker}</span>
+                <span className="text-white text-lg ml-auto">{pos.company}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <canvas id="visualizationCanvas" style={{ display: 'none' }}></canvas>
+    </div>
+  );
+};
+
+export default StockVisualization;

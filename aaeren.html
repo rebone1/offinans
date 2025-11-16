@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Günlük Alışkanlık Takip Sistemi</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .level-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .level-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .xp-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00f5ff, #0099cc);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .music-controls {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .music-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .music-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr 350px;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .habits-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .chart-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stats-card, .custom-task-card, .history-card, .motivation-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .habit-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .habit-item.completed {
+            background: linear-gradient(135deg, #a8e6cf, #7fcdcd);
+            color: white;
+        }
+        
+        .habit-checkbox {
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+        
+        .habit-text {
+            flex-grow: 1;
+            margin-left: 15px;
+            font-weight: 500;
+        }
+        
+        .habit-points {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .completed .habit-points {
+            background: #27ae60;
+        }
+        
+        .add-custom-task {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .custom-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .add-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        
+        .add-btn:hover {
+            background: #ff5252;
+        }
+        
+        .save-day-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .save-day-btn:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .financial-section {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            align-items: center;
+        }
+        
+        .financial-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .financial-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .financial-btn:hover {
+            background: #219a52;
+        }
+        
+        .history-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .achievement-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffd89b, #19547b);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .reset-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #ff6b6b;
+            padding-bottom: 10px;
+        }
+        
+        .motivation-quote {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 15px 0;
+            font-style: italic;
+            font-size: 16px;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-label {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .file-label:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .financial-summary {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        
+        .financial-today {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .financial-today h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .net-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 25px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .net-amount {
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .financial-weekly {
+            margin-bottom: 20px;
+        }
+        
+        .financial-weekly h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .weekly-bars {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            height: 120px;
+            margin-bottom: 10px;
+            padding: 0 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 10px;
+            padding: 15px 10px 5px 10px;
+        }
+        
+        .day-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 35px;
+        }
+        
+        .bar {
+            width: 25px;
+            min-height: 5px;
+            border-radius: 3px 3px 0 0;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .bar.positive {
+            background: linear-gradient(180deg, #27ae60, #2ecc71);
+        }
+        
+        .bar.negative {
+            background: linear-gradient(180deg, #e74c3c, #c0392b);
+        }
+        
+        .bar.zero {
+            background: linear-gradient(180deg, #95a5a6, #7f8c8d);
+        }
+        
+        .bar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .day-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .weekly-total {
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .financial-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .stat-item span:first-child {
+            color: #666;
+        }
+        
+        .stat-item span:last-child {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .bar-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+        }
+        
+        .bar:hover .bar-tooltip {
+            opacity: 1;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .level-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .xp-bar {
+                width: 200px;
+            }
+            
+            .music-controls {
+                position: relative;
+                top: auto;
+                right: auto;
+                justify-content: center;
+                margin-top: 15px;
+            }
+            
+            .financial-stats {
+                font-size: 13px;
+            }
+            
+            .weekly-bars {
+                height: 100px;
+            }
+            
+            .net-amount {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="achievement-popup" id="achievementPopup">
+        <h2>🏆 TEBRİKLER! 🏆</h2>
+        <p id="achievementText"></p>
+        <button onclick="closeAchievement()" class="add-btn">Devam Et!</button>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎮 GÜNLÜK HABİT TRACKER - LEVEL UP! 🎮</h1>
+            
+            <div class="music-controls">
+                <button id="playPauseBtn" class="music-btn" onclick="toggleMusic()">🎵 MÜZIK</button>
+                <div class="file-input-wrapper">
+                    <input type="file" id="musicFile" class="file-input" accept="audio/*">
+                    <label for="musicFile" class="file-label">📁 DOSYA SEÇ</label>
+                </div>
+            </div>
+            
+            <div class="level-info">
+                <div class="level-badge">
+                    <h3>LEVEL <span id="currentLevel">1</span></h3>
+                </div>
+                <div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xpBar"></div>
+                    </div>
+                    <p>XP: <span id="currentXP">0</span> / <span id="nextLevelXP">100</span></p>
+                </div>
+                <div class="level-badge">
+                    <h3>🔥 <span id="streak">0</span> GÜN</h3>
+                </div>
+            </div>
+            
+            <audio id="backgroundMusic" loop style="display: none;"></audio>
+        </div>
+        
+        <div class="main-content">
+            <div class="habits-section">
+                <h2 class="section-title">📋 GÜNLÜK GÖREVLER</h2>
+                <button onclick="saveDay()" class="save-day-btn">💾 GÜNÜ KAYDET</button>
+                <div id="habitsList"></div>
+            </div>
+            
+            <div class="chart-section">
+                <h2 class="section-title">📈 PERFORMANS GRAFİĞİ</h2>
+                <p><strong>Bugünkü Puan:</strong> <span id="todayScore">0</span> / <span id="maxScore">305</span></p>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;">💰 FİNANSAL DURUM</h2>
+                <div class="financial-summary">
+                    <div class="financial-today">
+                        <h4>📅 BUGÜN</h4>
+                        <div class="net-display">
+                            <span class="net-amount" id="todayNetDisplay">0 TL</span>
+                        </div>
+                    </div>
+                    
+                    <div class="financial-weekly">
+                        <h4>📊 SON 7 GÜN</h4>
+                        <div id="weeklyBars" class="weekly-bars"></div>
+                        <div class="weekly-total">
+                            Toplam: <span id="weeklyTotal">0 TL</span>
+                        </div>
+                    </div>
+                    
+                    <div class="financial-stats">
+                        <div class="stat-item">
+                            <span>🏆 En İyi Gün:</span>
+                            <span id="bestDay">0 TL</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>📉 En Kötü Gün:</span>
+                            <span id="worstDay">0 TL</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>📈 Ortalama:</span>
+                            <span id="averageDay">0 TL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="motivation-card">
+                    <h3 class="section-title">⚡ MOTİVASYON</h3>
+                    <div id="motivationQuote" class="motivation-quote">
+                        "Başarı, günlük alışkanlıkların toplamıdır! 🚀"
+                    </div>
+                    <button onclick="getNewQuote()" class="add-btn" style="width: 100%;">Yeni Söz</button>
+                </div>
+                
+                <div class="stats-card">
+                    <h3 class="section-title">📊 İSTATİSTİKLER</h3>
+                    <p><strong>Bugünkü Tamamlanan:</strong> <span id="todayCompleted">0</span></p>
+                    <p><strong>Toplam XP:</strong> <span id="totalXP">0</span></p>
+                    <p><strong>Streak:</strong> <span id="currentStreak">0</span> gün</p>
+                    <p><strong>Ortalama Puan:</strong> <span id="averageScore">0</span></p>
+                    <p><strong>En Yüksek Puan:</strong> <span id="highestScore">0</span></p>
+                </div>
+                
+                <div class="custom-task-card">
+                    <h3 class="section-title">➕ ÖZEL GÖREV EKLE</h3>
+                    <div class="add-custom-task">
+                        <input type="text" id="customTaskInput" placeholder="Özel görev yaz..." class="custom-input">
+                        <button onclick="addCustomTask()" class="add-btn">EKLE</button>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px; margin-bottom: 10px;">💰 FİNANSAL TAKİP</h4>
+                    <div class="add-custom-task">
+                        <input type="number" id="incomeInput" placeholder="Kazanç (TL)" class="custom-input" style="flex: 1;">
+                        <input type="number" id="expenseInput" placeholder="Harcama (TL)" class="custom-input" style="flex: 1;">
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <button onclick="addFinancial();" class="add-btn" style="width: 100%;">💰 FİNANSAL VERİ EKLE</button>
+                    </div>
+                    <p style="margin-top: 10px;"><strong>Bugün Net:</strong> <span id="todayNet">0</span> TL</p>
+                </div>
+                
+                <div class="history-card">
+                    <h3 class="section-title">📅 GEÇMİŞ</h3>
+                    <div id="historyList"></div>
+                    <button onclick="resetDay()" class="reset-btn">Günü Sıfırla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ana veri yapısı
+        let gameData = {
+            level: 1,
+            xp: 0,
+            totalXP: 0,
+            streak: 0,
+            lastCompletionDate: null,
+            todayCompleted: 0,
+            monthCompleted: 0,
+            todayNet: 0,
+            history: [],
+            dailyScores: [],
+            savedDays: []
+        };
+
+        // Motivasyon sözleri
+        const motivationQuotes = [
+            "Bahane değil, ter dök lan! 💦",
+            "Herkes konuşur, sen çalışırsın! 🔥",
+            "Kalk ayağa! Yatmaya değil yürümeye geldin! 🚶",
+            "Üşenme, yorulma, vazgeçme! 😤",
+            "Sen düşersen kim kaldıracak? Kimse! O yüzden düşme! 👊",
+            "Hayat tokat gibi vurur, sen yumruk gibi geri dön! 🥊",
+            "Yatarsan çürüyeceksin, kalk da adam ol! ⚡",
+            "Kimse sana inanmak zorunda değil, sen kendine inancını satma! 🏆",
+            "Çık sokağa, bak etrafına; herkes uyurken sen koştur! 🚀",
+            "Korkaklara tarih yazdırmazlar! 📜",
+            "Başkasının ekmeğine bakma, kendi fırınını kur! 🍞",
+            "Bugün çalışmazsan yarın köle olursun! ⛓️",
+            "Adam ol, sözünde dur, hedefinden şaşma! 🎯",
+            "Zengin olana köpek çok, fakire havlayan bile yok! 🐺",
+            "Sana acıyan olmaz, acıyı kendine dost et! 🔥",
+            "Kimse senin yerine savaşmayacak, kalkanı kendin kaldır! 🛡️",
+            "Çalışmadığın her gün, düşmanın senden çalıyor! 💸",
+            "Karanlıkta koş, ışığa sen ulaş! 🌌",
+            "Sen iste, dünya önünde diz çöker! 🌍",
+            "Bugün ter, yarın huzur! 💎",
+            "Ezik gibi yaşamak kolay, aslan gibi savaşmak zor! 🦁",
+            "Ya pes et, ya pes ettir! 🔥",
+            "Ayağa kalk! Ölmedin, sadece üşendin! ⚡",
+            "Herkes 'yarın' der, sen 'şimdi' de! ⏳",
+            "Başarısızlık acıtır, ama denememek gömer! ⚰️",
+            "Kendine ihanet etme, emeğini satma! 🤜",
+            "Hayat dayağı atar, sen kafanı kaldır! 💥",
+            "Her gün çukurdasın, kazmaya devam etme, tırman! 🧗",
+            "Kimseden medet umma, çalış, çalış, çalış! 💪",
+            "İstediğin hayat, yatakta değil sokakta seni bekliyor! 🚬",
+            "Bugün sık, yarın keyfini sür! 🎉",
+            "Çoğu insan yolda düşer, sen yürümeye devam et! 🛣️",
+            "Oturup ah vah eden değil, koşup savaşan kazanır! ⚔️",
+            "Disiplin yoksa başarı yok! 🔑",
+            "Düşmanlarının ağzını kapatacak tek şey, başarındır! 🏅"
+        ];
+
+        // Chart objesi
+        let performanceChart = null;
+
+        // Varsayılan görevler
+        const defaultHabits = [
+            { id: 'water', text: '💧 2L Su İç', points: 10, completed: false },
+            { id: 'nojunk', text: '🚫 Abur Cubur/Fast Food Yok', points: 15, completed: false },
+            { id: 'nosugar', text: '🍯 Şeker Yok', points: 10, completed: false },
+            { id: 'eat20', text: '⏰ Saat 20:00 Sonra Yemek Yok', points: 15, completed: false },
+            { id: 'sport', text: '🏃‍♂️ Spor Yap', points: 20, completed: false },
+            { id: 'steps', text: '👟 8000 Adım At', points: 15, completed: false },
+            { id: 'sleep', text: '😴 23:00 Uyu, 06:00 Uyan', points: 15, completed: false },
+            { id: 'nofap', text: '🧘‍♂️ No Fap', points: 20, completed: false },
+            { id: 'prayer', text: '🕌 Namaz', points: 25, completed: false },
+            { id: 'goals', text: '🎯 Hedef Kontrol', points: 10, completed: false },
+            { id: 'phone', text: '📱 Telefon Max 2 Saat', points: 15, completed: false },
+            { id: 'book', text: '📚 Kitap Oku', points: 15, completed: false },
+            { id: 'english', text: '🇺🇸 İngilizce Çalış', points: 15, completed: false },
+            { id: 'study', text: '📖 Ders Çalış', points: 20, completed: false },
+            { id: 'network', text: '🤝 1 Kişiyi Network\'e Kat', points: 20, completed: false },
+            { id: 'personal', text: '🌟 Kişisel Gelişim', points: 15, completed: false },
+            { id: 'fruits', text: '🍎 Meyve Ye', points: 10, completed: false },
+            { id: 'oils', text: '🥑 Sağlıklı Yağlar', points: 10, completed: false },
+            { id: 'positive', text: '✨ Kendini Olumla', points: 15, completed: false }
+        ];
+
+        // Müzik kontrolü
+        let isPlaying = false;
+        const audio = document.getElementById('backgroundMusic');
+
+        function toggleMusic() {
+            const btn = document.getElementById('playPauseBtn');
+            
+            if (isPlaying) {
+                audio.pause();
+                btn.textContent = '🎵 MÜZIK';
+                isPlaying = false;
+            } else {
+                if (audio.src) {
+                    audio.play();
+                    btn.textContent = '⏸️ DURDUR';
+                    isPlaying = true;
+                } else {
+                    alert('Önce bir müzik dosyası seçin!');
+                }
+            }
+        }
+
+        // Dosya seçimi
+        document.getElementById('musicFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                audio.src = url;
+                addToHistory(`🎵 Müzik yüklendi: ${file.name}`);
+            }
+        });
+
+        // Veri yükleme
+        function loadData() {
+            const saved = localStorage.getItem('habitGameData');
+            if (saved) {
+                gameData = { ...gameData, ...JSON.parse(saved) };
+            }
+            
+            const savedHabits = localStorage.getItem('habits');
+            if (!savedHabits) {
+                localStorage.setItem('habits', JSON.stringify(defaultHabits));
+            }
+        }
+
+        // Veri kaydetme
+        function saveData() {
+            localStorage.setItem('habitGameData', JSON.stringify(gameData));
+        }
+
+        // Günü kaydetme
+        function saveDay() {
+            const today = new Date().toLocaleDateString('tr-TR');
+            const todayScore = calculateTodayScore();
+            
+            // Bugünkü verileri kaydet
+            const dayData = {
+                date: today,
+                score: todayScore,
+                completed: gameData.todayCompleted,
+                habits: JSON.parse(localStorage.getItem('habits')),
+                net: gameData.todayNet || 0
+            };
+            
+            console.log('Saving day data:', dayData);
+            
+            // Eğer bugün zaten kaydedilmişse güncelle, yoksa ekle
+            const existingIndex = gameData.savedDays.findIndex(day => day.date === today);
+            if (existingIndex !== -1) {
+                gameData.savedDays[existingIndex] = dayData;
+            } else {
+                gameData.savedDays.push(dayData);
+            }
+            
+            // Sadece son 30 günü tut
+            if (gameData.savedDays.length > 30) {
+                gameData.savedDays = gameData.savedDays.slice(-30);
+            }
+            
+            saveData();
+            updateChart();
+            addToHistory(`💾 Gün kaydedildi! Puan: ${todayScore}, Net: ${gameData.todayNet} TL`);
+            showAchievement(`🎉 Gün başarıyla kaydedildi!\nPuanın: ${todayScore}\nNet: ${gameData.todayNet} TL`);
+        }
+
+        // Bugünkü puanı hesaplama
+        function calculateTodayScore() {
+            const habits = JSON.parse(localStorage.getItem('habits'));
+            return habits.reduce((total, habit) => habit.completed ? total + habit.points : total, 0);
+        }
+
+        // Chart güncelleme
+        function updateChart() {
+            console.log('Updating charts with saved days:', gameData.savedDays);
+            
+            // Performans grafiği
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            const labels = gameData.savedDays.map(day => day.date);
+            const scores = gameData.savedDays.map(day => day.score);
+            
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Günlük Puan',
+                        data: scores,
+                        borderColor: 'rgb(255, 107, 107)',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgb(255, 107, 107)',
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 305,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Finansal görüntülemeyi güncelle
+            updateFinancialDisplay();
+        }
+
+        // Finansal görüntüleme güncelleme
+        function updateFinancialDisplay() {
+            console.log('Updating financial display');
+            
+            // Bugünkü net'i göster
+            const todayNet = gameData.todayNet || 0;
+            const todayDisplay = document.getElementById('todayNetDisplay');
+            todayDisplay.textContent = todayNet.toFixed(0) + ' TL';
+            
+            // Renk değiştir
+            const netDisplay = document.querySelector('.net-display');
+            if (todayNet > 0) {
+                netDisplay.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+            } else if (todayNet < 0) {
+                netDisplay.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+            } else {
+                netDisplay.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            }
+            
+            // Son 7 günün verilerini al
+            const last7Days = gameData.savedDays.slice(-7);
+            console.log('Last 7 days financial:', last7Days);
+            
+            // Haftalık barları oluştur
+            updateWeeklyBars(last7Days);
+            
+            // İstatistikleri güncelle
+            updateFinancialStats(gameData.savedDays);
+        }
+
+        // Haftalık barları güncelleme
+        function updateWeeklyBars(days) {
+            const weeklyBars = document.getElementById('weeklyBars');
+            
+            // Boş günler için placeholder
+            const barsData = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString('tr-TR');
+                
+                const dayData = days.find(d => d.date === dateStr);
+                barsData.push({
+                    date: dateStr,
+                    net: dayData ? (dayData.net || 0) : 0,
+                    label: date.toLocaleDateString('tr-TR', { weekday: 'short' })
+                });
+            }
+            
+            console.log('Bars data:', barsData);
+            
+            // En yüksek değeri bul (bar yükseklikleri için)
+            const maxValue = Math.max(...barsData.map(d => Math.abs(d.net)), 100);
+            
+            weeklyBars.innerHTML = barsData.map(day => {
+                const height = Math.max((Math.abs(day.net) / maxValue) * 90, 5);
+                const colorClass = day.net > 0 ? 'positive' : day.net < 0 ? 'negative' : 'zero';
+                
+                return `
+                    <div class="day-bar">
+                        <div class="bar ${colorClass}" style="height: ${height}px;">
+                            <div class="bar-tooltip">${day.date}<br>${day.net.toFixed(0)} TL</div>
+                        </div>
+                        <div class="day-label">${day.label}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Haftalık toplam
+            const weeklyTotal = barsData.reduce((sum, day) => sum + day.net, 0);
+            document.getElementById('weeklyTotal').textContent = weeklyTotal.toFixed(0) + ' TL';
+        }
+
+        // Finansal istatistikler güncelleme
+        function updateFinancialStats(allDays) {
+            if (allDays.length === 0) {
+                document.getElementById('bestDay').textContent = '0 TL';
+                document.getElementById('worstDay').textContent = '0 TL';
+                document.getElementById('averageDay').textContent = '0 TL';
+                return;
+            }
+            
+            const netValues = allDays.map(day => day.net || 0);
+            const bestDay = Math.max(...netValues);
+            const worstDay = Math.min(...netValues);
+            const averageDay = netValues.reduce((sum, val) => sum + val, 0) / netValues.length;
+            
+            document.getElementById('bestDay').textContent = bestDay.toFixed(0) + ' TL';
+            document.getElementById('worstDay').textContent = worstDay.toFixed(0) + ' TL';
+            document.getElementById('averageDay').textContent = averageDay.toFixed(0) + ' TL';
+        }
+
+        // Yeni motivasyon sözü
+        function getNewQuote() {
+            const randomQuote = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
+            document.getElementById('motivationQuote').textContent = randomQuote;
+        }
+
+        // Görev ekleme/güncelleme
+        function toggleHabit(habitId) {
+            const habits = JSON.parse(localStorage.getItem('habits'));
+            const habit = habits.find(h => h.id === habitId);
+            
+            if (habit) {
+                habit.completed = !habit.completed;
+                
+                if (habit.completed) {
+                    gameData.xp += habit.points;
+                    gameData.totalXP += habit.points;
+                    gameData.todayCompleted++;
+                    
+                    // Level up kontrolü
+                    checkLevelUp();
+                    
+                    // History'ye ekle
+                    addToHistory(`✅ ${habit.text} (+${habit.points} XP)`);
+                } else {
+                    gameData.xp -= habit.points;
+                    gameData.totalXP -= habit.points;
+                    gameData.todayCompleted--;
+                    
+                    addToHistory(`❌ ${habit.text} (-${habit.points} XP)`);
+                }
+                
+                localStorage.setItem('habits', JSON.stringify(habits));
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        // Level up kontrolü
+        function checkLevelUp() {
+            const xpNeeded = gameData.level * 100;
+            
+            if (gameData.xp >= xpNeeded) {
+                gameData.level++;
+                gameData.xp -= xpNeeded;
+                showAchievement(`🎉 LEVEL UP! Şimdi Level ${gameData.level}!\nYeni motivasyon sözün hazır! ⚡`);
+                getNewQuote();
+                
+                // Streak kontrolü
+                updateStreak();
+            }
+        }
+
+        // Streak güncelleme
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 24*60*60*1000).toDateString();
+            
+            if (gameData.lastCompletionDate === yesterday || gameData.lastCompletionDate === today) {
+                if (gameData.lastCompletionDate !== today) {
+                    gameData.streak++;
+                    gameData.lastCompletionDate = today;
+                }
+            } else if (gameData.lastCompletionDate !== today) {
+                gameData.streak = 1;
+                gameData.lastCompletionDate = today;
+            }
+        }
+
+        // Achievement gösterme
+        function showAchievement(text) {
+            document.getElementById('achievementText').textContent = text;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('achievementPopup').style.display = 'block';
+        }
+
+        function closeAchievement() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('achievementPopup').style.display = 'none';
+        }
+
+        // Özel görev ekleme
+        function addCustomTask() {
+            const input = document.getElementById('customTaskInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                const habits = JSON.parse(localStorage.getItem('habits'));
+                const newHabit = {
+                    id: 'custom_' + Date.now(),
+                    text: '⭐ ' + text,
+                    points: 15,
+                    completed: false
+                };
+                
+                habits.push(newHabit);
+                localStorage.setItem('habits', JSON.stringify(habits));
+                input.value = '';
+                updateDisplay();
+                
+                addToHistory(`➕ Yeni görev eklendi: ${text}`);
+            }
+        }
+
+        // Finansal ekleme
+        function addFinancial() {
+            const incomeInput = document.getElementById('incomeInput');
+            const expenseInput = document.getElementById('expenseInput');
+            
+            const income = parseFloat(incomeInput.value || 0);
+            const expense = parseFloat(expenseInput.value || 0);
+            
+            console.log('Income:', income, 'Expense:', expense);
+            
+            gameData.todayNet += (income - expense);
+            
+            if (income > 0) {
+                addToHistory(`💰 Kazanç: +${income} TL`);
+            }
+            if (expense > 0) {
+                addToHistory(`💸 Harcama: -${expense} TL`);
+            }
+            
+            // Input'ları temizle
+            incomeInput.value = '';
+            expenseInput.value = '';
+            
+            saveData();
+            updateDisplay();
+            
+            console.log('Today Net:', gameData.todayNet);
+        }
+
+        // History'ye ekleme
+        function addToHistory(text) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            
+            gameData.history.unshift(`${timeStr} - ${text}`);
+            
+            // Son 10 kaydı tut
+            if (gameData.history.length > 10) {
+                gameData.history = gameData.history.slice(0, 10);
+            }
+            
+            saveData();
+        }
+
+        // Günü sıfırlama
+        function resetDay() {
+            if (confirm('Bugünkü tüm verileri sıfırlamak istediğinizden emin misiniz?')) {
+                const habits = defaultHabits.map(h => ({...h, completed: false}));
+                localStorage.setItem('habits', JSON.stringify(habits));
+                
+                gameData.todayCompleted = 0;
+                gameData.todayNet = 0;
+                gameData.history = [];
+                
+                saveData();
+                updateDisplay();
+                
+                addToHistory('🔄 Gün sıfırlandı');
+            }
+        }
+
+        // Display güncelleme
+        function updateDisplay() {
+            // Level ve XP
+            document.getElementById('currentLevel').textContent = gameData.level;
+            document.getElementById('currentXP').textContent = gameData.xp;
+            
+            const xpNeeded = gameData.level * 100;
+            document.getElementById('nextLevelXP').textContent = xpNeeded;
+            
+            const xpPercent = (gameData.xp / xpNeeded) * 100;
+            document.getElementById('xpBar').style.width = xpPercent + '%';
+            
+            // Streak
+            document.getElementById('streak').textContent = gameData.streak;
+            
+            // Bugünkü puan
+            const todayScore = calculateTodayScore();
+            document.getElementById('todayScore').textContent = todayScore;
+            
+            // Stats
+            document.getElementById('todayCompleted').textContent = gameData.todayCompleted;
+            document.getElementById('totalXP').textContent = gameData.totalXP;
+            document.getElementById('currentStreak').textContent = gameData.streak;
+            document.getElementById('todayNet').textContent = gameData.todayNet;
+            
+            // Ortalama ve en yüksek puan hesaplama
+            if (gameData.savedDays.length > 0) {
+                const scores = gameData.savedDays.map(day => day.score);
+                const average = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                const highest = Math.max(...scores);
+                
+                document.getElementById('averageScore').textContent = average;
+                document.getElementById('highestScore').textContent = highest;
+            } else {
+                document.getElementById('averageScore').textContent = '0';
+                document.getElementById('highestScore').textContent = '0';
+            }
+            
+            // Habits listesi
+            const habitsList = document.getElementById('habitsList');
+            const habits = JSON.parse(localStorage.getItem('habits'));
+            
+            habitsList.innerHTML = habits.map(habit => `
+                <div class="habit-item ${habit.completed ? 'completed' : ''}" onclick="toggleHabit('${habit.id}')">
+                    <input type="checkbox" ${habit.completed ? 'checked' : ''} class="habit-checkbox">
+                    <div class="habit-text">${habit.text}</div>
+                    <div class="habit-points">+${habit.points} XP</div>
+                </div>
+            `).join('');
+            
+            // History
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = gameData.history.map(item => `
+                <div class="history-item">${item}</div>
+            `).join('');
+            
+            // Finansal görüntülemeyi de güncelle
+            updateFinancialDisplay();
+        }
+
+        // Enter tuşu için
+        document.getElementById('customTaskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addCustomTask();
+            }
+        });
+
+        // Sayfa yüklendiğinde
+        window.onload = function() {
+            loadData();
+            updateDisplay();
+            updateChart();
+            
+            // İlk motivasyon sözü
+            getNewQuote();
+            
+            // Günlük sıfırlama kontrolü
+            const today = new Date().toDateString();
+            const lastReset = localStorage.getItem('lastReset');
+            
+            if (lastReset !== today) {
+                // Yeni gün - bazı verileri sıfırla
+                gameData.todayCompleted = 0;
+                gameData.todayNet = 0;
+                localStorage.setItem('lastReset', today);
+                
+                // Habits'i sıfırla
+                const habits = JSON.parse(localStorage.getItem('habits'));
+                habits.forEach(habit => habit.completed = false);
+                localStorage.setItem('habits', JSON.stringify(habits));
+                
+                saveData();
+                updateDisplay();
+                
+                // Yeni güne özel motivasyon
+                setTimeout(() => {
+                    showAchievement('🌅 Yeni bir gün, yeni fırsatlar!\nHaydi şampiyonlukla başla! 💪');
+                }, 1000);
+            }
+        };
+    </script>
+</body>
+</html>
